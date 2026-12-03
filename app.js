@@ -31,12 +31,41 @@ function save(data){localStorage.setItem(key,JSON.stringify(data));state=data;re
 function change(fn){const data=structuredClone(state);fn(data);if(!validate(data)){notify('Kiểm tra lại ngày và điều kiện mức 3 của các lần tự kiểm.');return false}try{save(data);return true}catch{notify('Trình duyệt không lưu được dữ liệu. Hãy kiểm tra dung lượng.');return false}}
 function modal(html){$('#modal').innerHTML=html;if(!$('dialog').open)$('dialog').showModal()}
 const button=(label,action,id='',cls='')=>'<button class="'+cls+'" data-action="'+action+'" data-id="'+safe(id)+'">'+label+'</button>';
-const art='<div class="art" aria-hidden="true"><div class="orbit"></div><div class="book"><i></i><div class="booktext">PYTHON<br><strong>{ }</strong><small>AI / 01</small></div></div><b class="star">✳</b><b class="spark">✦</b></div>';
-function todayPage(){
- const d=today(),next=state.learning.map(skill).find(s=>(latest(s.id)?.level??-1)<2)||skills.find(s=>(latest(s.id)?.level??-1)<2)||skills[0], i=course.findIndex(c=>c.skills.includes(next)), reviews=skills.filter(s=>due(s.id));
- return '<div class="eyebrow">SỔ TAY CÁ NHÂN</div><div class="heading"><h1>Hôm nay</h1><time>'+new Intl.DateTimeFormat('vi',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())+'</time></div><section class="hero"><div class="heroCopy"><div class="tag">◎ &nbsp; HỌC TIẾP</div><p class="chapter">CHẶNG '+String(i+1).padStart(2,'0')+' &nbsp; / &nbsp; '+safe(course[i].title)+'</p><h2>'+safe(next.name)+'</h2><p>'+safe(next.learn)+'</p>'+button('Mở bài tự kiểm &nbsp; →','check',next.id,'lime')+'</div>'+art+'</section><div class="grid"><section class="card"><div class="icon">✓</div><h2>Điểm danh hôm nay</h2><p>'+(state.days[d]?'Đã ghi nhận ngày học của bạn.':'Ghi lại một ngày bạn dành cho việc học.')+'</p>'+button(state.days[d]?'✓ Đã điểm danh':'Điểm danh hôm nay','attend','','primary')+' '+button('Sửa nhật ký','day',d)+'</section><section class="card"><div class="icon violet">↻</div><h2>Nên ôn lại</h2>'+(reviews.length?reviews.map(s=>button(safe(s.name)+' →','check',s.id)).join(' '):'<p>Chưa có kỹ năng đến hạn ôn.</p><small>Kỹ năng đạt mức 2 sẽ xuất hiện ở đây sau 7 ngày.</small>')+'</section></div><section class="card journal"><div class="heading"><h2>Nhật ký gần đây</h2>'+button('+ Bổ sung ngày học','day',d)+'</div>'+(Object.keys(state.days).length?Object.keys(state.days).sort().reverse().slice(0,5).map(d=>button(display(d)+' · '+safe(state.days[d].skills.map(id=>skill(id).name).join(', ')||'Đã điểm danh'),'day',d)).join(' '):'<p>Chưa có ngày học nào được ghi lại.</p>')+'</section>';
+function weekStrip(d) {
+ const monday = new Date(d+'T12:00:00');
+ monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+ const dates = Array.from({length:7}, (_,i)=>{
+   const date = new Date(monday);
+   date.setDate(date.getDate()+i);
+   return local(date);
+ });
+ const recorded = dates.filter(date=>state.days[date]).length;
+ return `<section class="week"><div class="weekTitle"><h2>Tuần này</h2><span>${recorded}/7 ngày học</span></div><div class="weekDays">${dates.map((date,i)=>{
+   const done = Boolean(state.days[date]);
+   const name = ['T2','T3','T4','T5','T6','T7','CN'][i];
+   return `<button data-action="day" data-id="${date}" class="${done?'recorded':''} ${date===d?'current':''}" aria-label="${display(date)}, ${done?'đã điểm danh':'chưa điểm danh'}" ${date>d?'disabled':''}><small>${name}</small><b>${Number(date.slice(-2))}</b><span>${done?'✓':date===d?'•':'·'}</span></button>`;
+ }).join('')}</div></section>`;
 }
-function road(){return '<div class="eyebrow">SỔ TAY CÁ NHÂN</div><h1>Lộ trình</h1>'+course.map((c,i)=>'<details class="card" '+(openStage===i?'open':'')+' data-stage="'+i+'"><summary><span class="num">'+String(i+1).padStart(2,'0')+'</span> '+safe(c.title)+' <small>'+c.skills.filter(s=>latest(s.id)?.level>=2).length+'/'+c.skills.length+' tự làm được</small></summary>'+c.skills.map(s=>'<article><small>'+statusText(s.id)+'</small><h3>'+safe(s.name)+'</h3><p><b>Cần học</b> · '+safe(s.learn)+'</p><p><b>Tự kiểm</b> · '+safe(s.test)+'</p>'+button(state.learning.includes(s.id)?'Đang học ✓':'Đánh dấu đang học','learn',s.id)+' '+button('Ghi kết quả tự kiểm','check',s.id)+'</article>').join('')+'<article><h3>Tự kiểm cuối chặng</h3>'+safe(c.exam)+'</article></details>').join('')}
+function todayPage(){
+ const d=today();
+ const next=state.learning.map(skill).find(s=>(latest(s.id)?.level??-1)<2)||skills.find(s=>(latest(s.id)?.level??-1)<2);
+ const stage=course.find(c=>c.skills.includes(next));
+ const reviews=skills.filter(s=>due(s.id));
+ const entries=Object.keys(state.days).sort().reverse().slice(0,5);
+ const dateLabel=new Intl.DateTimeFormat('vi',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+ return `<div class="heading"><h1>Hôm nay</h1><time>${dateLabel}</time></div>
+ <div class="daily"><section class="attendance"><div class="eyebrow">ĐIỂM DANH</div><h2>${state.days[d]?'Đã ghi nhận ngày học':'Ghi lại ngày học hôm nay'}</h2>
+ <p>${state.days[d]?'Bạn có thể bổ sung kỹ năng, thời gian và ghi chú.':'Một lần bấm để lưu ngày học vào nhật ký.'}</p>
+ ${state.days[d]?button('Sửa nhật ký hôm nay →','day',d,'lime'):button('✓ &nbsp; Điểm danh hôm nay','attend','','lime')}</section>${weekStrip(d)}</div>
+ <div class="grid"><section class="card focus"><small>HỌC TIẾP</small><h2>${next?safe(next.name):'Đã tự làm được tất cả kỹ năng'}</h2>
+ ${next?`<p>${safe(next.learn)}</p><small>${safe(stage.title)}</small><br>${button('Mở bài tự kiểm →','check',next.id,'primary')}`:''}</section>
+ <section class="card"><div class="icon violet">↻</div><h2>Nên ôn lại</h2>${reviews.length?reviews.map(s=>button(safe(s.name)+' →','check',s.id)).join(' '):'<p>Chưa có kỹ năng đến hạn ôn.</p><small>Kỹ năng đạt mức 2 sẽ xuất hiện ở đây sau 7 ngày.</small>'}</section></div>
+ <section class="card journal"><div class="heading"><h2>Nhật ký gần đây</h2>${button('+ Bổ sung ngày học','day',d)}</div>${entries.length?entries.map(date=>{
+   const x=state.days[date];
+   return `<button class="entry" data-action="day" data-id="${date}"><b>${display(date)}</b><span>${safe(x.skills.map(id=>skill(id).name).join(', ')||'Đã điểm danh')}${x.note?`<small>${safe(x.note)}</small>`:''}</span><em>${x.minutes===null?'':x.minutes+' phút'} ›</em></button>`;
+ }).join(''):'<p>Chưa có ngày học nào được ghi lại.</p>'}</section>`;
+}
+function road(){return '<h1>Lộ trình</h1><input id="search" type="search" aria-label="Tìm kỹ năng" placeholder="Tìm kỹ năng trong 7 chặng…"><p id="matches" role="status"></p>'+course.map((c,i)=>'<details class="card" '+(openStage===i?'open':'')+' data-stage="'+i+'"><summary><span class="num">'+String(i+1).padStart(2,'0')+'</span> '+safe(c.title)+' <small>'+c.skills.filter(s=>latest(s.id)?.level>=2).length+'/'+c.skills.length+' tự làm được</small></summary>'+c.skills.map(s=>'<article><small>'+statusText(s.id)+'</small><h3>'+safe(s.name)+'</h3><p><b>Cần học</b> · '+safe(s.learn)+'</p><p><b>Tự kiểm</b> · '+safe(s.test)+'</p>'+button(state.learning.includes(s.id)?'Đang học ✓':'Đánh dấu đang học','learn',s.id)+' '+button('Ghi kết quả tự kiểm','check',s.id)+'</article>').join('')+'<article><h3>Tự kiểm cuối chặng</h3>'+safe(c.exam)+'</article></details>').join('')}
 function statusText(id){return latest(id)?'Mức '+latest(id).level+(due(id)?' · Cần ôn':''):(state.learning.includes(id)?'Đang học · ':'')+'Chưa tự kiểm'}
 function day(d){
  const x=state.days[d]||{skills:[],minutes:null,note:''};
@@ -56,9 +85,29 @@ function progress(){
  const first=new Date(month+'-01T12:00:00'), n=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
  const diffs=skills.flatMap(s=>{const h=history(s.id),prev=h.filter(x=>x.date.slice(0,7)<month).at(-1),end=h.filter(x=>x.date.startsWith(month)).at(-1);return end&&prev?.level!==end.level?['<p>'+safe(s.name)+' · '+(prev?'Mức '+prev.level:'Mới tự kiểm')+' → mức '+end.level+'</p>']:[]});
  const subset=skills.filter(s=>{const id=s.id,level=latest(id)?.level;return [true,!state.learning.includes(id)&&level===undefined&&!Object.values(state.days).some(d=>d.skills.includes(id)),(state.learning.includes(id)||level!==undefined||Object.values(state.days).some(d=>d.skills.includes(id)))&&!(level>=2),due(id),level>=2][filters.indexOf(filter)]});
- return '<div class="eyebrow">SỔ TAY CÁ NHÂN</div><h1>Tiến bộ</h1><div class="stats">'+[[Object.keys(state.days).filter(d=>d.startsWith(month)).length,'Ngày học trong tháng'],[skills.filter(s=>latest(s.id)?.level>=2).length,'Kỹ năng hiện đạt mức 2+'],[skills.filter(s=>latest(s.id)?.level===3).length,'Kỹ năng hiện đạt mức 3']].map(([v,l])=>'<section class="card"><strong>'+v+'</strong><p>'+l+'</p></section>').join('')+'</div><div class="grid"><section class="card"><div class="heading"><h2>Lịch học</h2><input aria-label="Chọn tháng" id="month" type="month" value="'+month+'"></div><div class="calendar">'+['T2','T3','T4','T5','T6','T7','CN'].map(t=>'<small>'+t+'</small>').join('')+'<i></i>'.repeat((first.getDay()+6)%7)+Array.from({length:n},(_,i)=>{const d=month+'-'+String(i+1).padStart(2,'0');return '<button '+(d>today()?'disabled':'')+' data-action="day" data-id="'+d+'">'+(i+1)+(state.days[d]?' ✓':'')+'</button>'}).join('')+'</div></section><section class="card"><h2>So với đầu tháng</h2>'+(diffs.join('')||'<p>'+ (state.checks.some(x=>x.date.startsWith(month))?'Các mức tự kiểm giữ nguyên.':'Chưa có dữ liệu tự kiểm trong tháng.')+'</p>')+'</section></div><section class="card"><h2>Kỹ năng</h2><select aria-label="Lọc kỹ năng" id="filter">'+filters.map(f=>'<option '+(f===filter?'selected':'')+'>'+f+'</option>').join('')+'</select>'+ (subset.map(s=>'<article>'+button(safe(s.name),'check',s.id)+' · '+statusText(s.id)+'</article>').join('')||'<p>Chưa có kỹ năng phù hợp.</p>')+'</section>';
+ return '<h1>Tiến bộ</h1><div class="stats">'+[[Object.keys(state.days).filter(d=>d.startsWith(month)).length,'Ngày học trong tháng'],[skills.filter(s=>latest(s.id)?.level>=2).length,'Kỹ năng hiện đạt mức 2+'],[skills.filter(s=>latest(s.id)?.level===3).length,'Kỹ năng hiện đạt mức 3']].map(([v,l])=>'<section class="card"><strong>'+v+'</strong><p>'+l+'</p></section>').join('')+'</div><div class="grid"><section class="card"><div class="heading"><h2>Lịch học</h2><input aria-label="Chọn tháng" id="month" type="month" value="'+month+'"></div><div class="calendar">'+['T2','T3','T4','T5','T6','T7','CN'].map(t=>'<small>'+t+'</small>').join('')+'<i></i>'.repeat((first.getDay()+6)%7)+Array.from({length:n},(_,i)=>{const d=month+'-'+String(i+1).padStart(2,'0');return '<button class="'+(state.days[d]?'recorded ':'')+(d===today()?'current':'')+'" aria-label="'+display(d)+(state.days[d]?', đã điểm danh':'')+'" '+(d>today()?'disabled':'')+' data-action="day" data-id="'+d+'">'+(i+1)+(state.days[d]?' ✓':'')+'</button>'}).join('')+'</div></section><section class="card"><h2>So với đầu tháng</h2>'+(diffs.join('')||'<p>'+ (state.checks.some(x=>x.date.startsWith(month))?'Các mức tự kiểm giữ nguyên.':'Chưa có dữ liệu tự kiểm trong tháng.')+'</p>')+'</section></div><section class="card"><h2>Kỹ năng</h2><select aria-label="Lọc kỹ năng" id="filter">'+filters.map(f=>'<option '+(f===filter?'selected':'')+'>'+f+'</option>').join('')+'</select>'+ (subset.map(s=>'<article>'+button(safe(s.name),'check',s.id)+' · '+statusText(s.id)+'</article>').join('')||'<p>Chưa có kỹ năng phù hợp.</p>')+'</section>';
 }
-function render(){$('#main').innerHTML=({today:todayPage,road,progress})[page]();document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===page?'page':'false'));if($('#month'))$('#month').onchange=e=>{if(e.target.value){month=e.target.value;render()}};if($('#filter'))$('#filter').onchange=e=>{filter=e.target.value;render()}}
+function render(){const query=$('#search')?.value;$('#main').innerHTML=({today:todayPage,road,progress})[page]();document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===page?'page':'false'));if(query && $('#search')){$('#search').value=query;$('#search').dispatchEvent(new Event('input',{bubbles:true}))}if($('#month'))$('#month').onchange=e=>{if(e.target.value){month=e.target.value;render()}};if($('#filter'))$('#filter').onchange=e=>{filter=e.target.value;render()}}
+const foldText = value => value.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d');
+document.addEventListener('input', e=>{
+ if(e.target.id!=='search') return;
+ const query=foldText(e.target.value.trim());
+ let count=0;
+ document.querySelectorAll('[data-stage]').forEach(group=>{
+   const rows=[...group.querySelectorAll('article')];
+   const exam=rows.pop();
+   let found=0;
+   rows.forEach(row=>{
+     row.hidden=!foldText(row.querySelector('h3').textContent).includes(query);
+     if(!row.hidden) found++;
+   });
+   exam.hidden=Boolean(query);
+   group.hidden=!found;
+   group.open=query?found>0:Number(group.dataset.stage)===openStage;
+   count+=found;
+ });
+ $('#matches').textContent=query?(count?count+' kỹ năng phù hợp':'Chưa tìm thấy kỹ năng phù hợp.'):'';
+});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {page:p,action,id}=b.dataset;if(p){page=p;render();window.scrollTo(0,0)}if(action==='attend'&&change(data=>data.days[today()]??={skills:[],minutes:null,note:''}))notify('Đã điểm danh hôm nay.');if(action==='day')day(id);if(action==='check')check(id);if(action==='edit')check(state.checks[id].skill,Number(id));if(action==='learn'){openStage=course.findIndex(c=>c.skills.includes(skill(id)));change(data=>{if(!data.learning.includes(id))data.learning.push(id)})}});
 $('#close').onclick=()=>$('dialog').close();
 $('#export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='nhat-ky-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};

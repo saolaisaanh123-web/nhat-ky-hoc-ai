@@ -37,7 +37,7 @@ const course = [
         "id": "s1-6",
         "name": "Vòng lặp",
         "learn": "Duyệt lần lượt các phần tử và cập nhật kết quả sau mỗi lượt.",
-        "test": "Đếm số chẵn trong [3, 8, 2, 5]. Thử tiếp với danh sách rỗng."
+        "test": "Đếm số chẵn trong [3, 8, 2, 5]. Thử danh sách rỗng và giải thích vì sao kết quả vẫn đúng."
       },
       {
         "id": "s1-7",
@@ -265,7 +265,7 @@ const course = [
         "id": "s5-8",
         "name": "Độ lệch chuẩn",
         "learn": "Lấy căn bậc hai của phương sai.",
-        "test": "Tìm độ lệch chuẩn nếu phương sai bằng 9."
+        "test": "So sánh [4, 6] và [0, 10]. Đoán dãy có độ lệch chuẩn lớn hơn, tính rồi giải thích."
       },
       {
         "id": "s5-9",
@@ -337,7 +337,7 @@ const course = [
         "id": "s6-8",
         "name": "k-NN",
         "learn": "Bỏ phiếu theo hàng xóm gần nhất.",
-        "test": "Dự đoán lớp cho điểm 4 với k=1 từ 1:A và 5:B."
+        "test": "Cho 1:A, 2:A, 5:B, 9:A, 10:B. Với điểm 4, liệt kê ba láng giềng gần nhất và so sánh dự đoán khi k=1 và k=3."
       },
       {
         "id": "s6-9",
@@ -367,7 +367,7 @@ const course = [
         "id": "s6-13",
         "name": "scikit-learn",
         "learn": "Huấn luyện và dự đoán bằng thư viện.",
-        "test": "Dùng KNeighborsClassifier với k=1 để kiểm tra ví dụ trên."
+        "test": "Dùng KNeighborsClassifier chạy lại bài k-NN ở trên với k=1 và k=3. Đối chiếu với phép tính tay."
       }
     ]
   },
@@ -422,6 +422,12 @@ const course = [
         "name": "Nêu hạn chế",
         "learn": "Xác định phạm vi của kết luận.",
         "test": "Viết một hạn chế và một thí nghiệm tiếp theo."
+      },
+      {
+        "id": "s7-9",
+        "name": "Chạy lại thí nghiệm",
+        "learn": "Ghi cách chia dữ liệu, random_state và các giá trị k để tái lập kết quả.",
+        "test": "Khởi động lại Python rồi chạy từ đầu. So sánh k đã chọn và bảng điểm với lần chạy trước."
       }
     ]
   }

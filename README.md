@@ -12,7 +12,7 @@ Trong thư mục chứa `index.html`, chạy `python3 -m http.server 8000` rồi
 
 ## Sử dụng
 
-Điểm danh ở **Hôm nay**, chọn **Sửa nhật ký** để ghi thêm nhiều kỹ năng, số phút và ghi chú. Chọn **Bổ sung ngày học** rồi đổi ngày để ghi bù. Trong **Lộ trình**, mở một chặng để xem bài tự kiểm, đánh dấu đang học hoặc ghi kết quả. Dùng **Sửa** trong lịch sử tự kiểm để sửa một lần ghi nhầm. Mức 3 yêu cầu đã đạt mức 2 ít nhất bảy ngày trước và có mô tả bài biến thể.
+Điểm danh ở **Hôm nay**, chọn **Sửa nhật ký hôm nay** để ghi thêm nhiều kỹ năng, số phút và ghi chú. Chọn **Bổ sung ngày học** rồi đổi ngày để ghi bù. Bạn cũng có thể bấm một ngày trong lịch tuần để xem hoặc ghi bù. Trong **Lộ trình**, tìm tên kỹ năng có dấu hoặc không dấu, hoặc mở một chặng để xem bài tự kiểm, đánh dấu đang học hoặc ghi kết quả. Dùng **Sửa** trong lịch sử tự kiểm để sửa một lần ghi nhầm. Mức 3 yêu cầu đã đạt mức 2 ít nhất bảy ngày trước và có mô tả bài biến thể.
 
 Trong **Tiến bộ**, chọn tháng để xem lịch và so sánh mức gần nhất trước tháng đó với lần tự kiểm cuối cùng trong tháng. Hai số thống kê kỹ năng luôn phản ánh mức hiện tại.
 
